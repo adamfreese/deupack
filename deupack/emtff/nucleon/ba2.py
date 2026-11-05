@@ -1,8 +1,8 @@
-# ba.py
-# Created 2025.11.11 by Adam Freese
+# ba2.py
+# Created 2026.08.11 by Alan Sosa
 
 from ...constants import hbar
-
+import numpy as np
 from .nff import *
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -105,10 +105,56 @@ J0g = 0.5 - J0q
 
     #constraints from BA previous fit for total
 
+C_F = 4./3. #color factor
+n_f = 3 #number of flavors (only doing 3 to be consistent with LQCD data and Sigma)
+C_A = 3 #equal to number of colors
 
 
 
+#coefficients for beta function 
+beta_0 = 11./3. *C_A - 2*n_f/3.  #(1 loop)
+beta_1 = 34./3.*C_A**2-2.*C_F*n_f-10./3.*C_A*n_f # (2 loops)
+beta_2 = 2857.*C_A**3/54.-0.5*n_f*(1415.*C_A**2/27.+205.*C_A*C_F/9.-2.*C_F**2)+1./4.*n_f**2*(158.*C_A/27.+44.*C_F/9.)  # (3 loops)
 
+zeta3 = 1.202056903
+
+#coefficients for anomalous quark mass 
+gamma_0 = 6.*C_F; #1 loop
+gamma_1 = 3.*C_F**2+97./3.*C_F*C_A-10./3.*C_F*n_f #2loops
+gamma_2 = n_f*((-48.*zeta3-556./27.)*C_A*C_F+(48.*zeta3-46.)*C_F**2)-129./2.*C_A*C_F**2+11413./54.*C_A**2*C_F-70/27.*C_F*n_f**2+129.*C_F**3 #3 looops
+
+# from MPR paper (need to make sure number of flavors is 3!!)
+alpha_s1 = 0.269 #1 loop at 2GeV^2 
+alpha_s2 = 0.299 #2 loop at 2GeV^2 
+alpha_s3 = 0.302 #3 loop at 2GeV^2 
+
+
+gamma_m3 = gamma_0* alpha_s3/(4.*np.pi) + gamma_1* (alpha_s3/(4.*np.pi) )**2. + gamma_2* (alpha_s3/(4.*np.pi) )**3. 
+gamma_m2 = gamma_0* alpha_s2/(4.*np.pi) + gamma_1* (alpha_s2/(4.*np.pi) )**2. 
+
+# beta/2g 
+beta_2g3 = -beta_0/2.*(alpha_s3/(4.*np.pi))-beta_1/2.*(alpha_s3/(4.*np.pi))**2 - beta_2/2. * (alpha_s3/(4.*np.pi))**3
+beta_2g2 = -beta_0/2.*(alpha_s2/(4.*np.pi))-beta_1/2.*(alpha_s2/(4.*np.pi))**2 
+
+
+#scenario A ChPT
+sigma_ChPT = 59.+16.
+
+#scerio B Lattice (no Charm!)
+sigma_LQCD = 41.6+ 39.8  
+
+# sigma/M
+sigma_MA = sigma_ChPT/938.27208943
+sigma_MB = sigma_LQCD/938.27208943
+
+#2 loops
+x_MS =  (alpha_s2/(4.*np.pi))*(n_f/3.)+ (17.*C_A*n_f/27.+49.*C_F*n_f/54.)*((alpha_s2/(4.*np.pi)))**2
+y_MS = 4.*C_F/3.* (alpha_s2/(4.*np.pi))+ (C_F*(61.*C_A/27.-68.*n_f/27.)-4.*(C_F**2)/27.)*(alpha_s2/(4.*np.pi))**2
+
+
+#(F^2)_R between same momentum state divided by 2M^2 (scenario A and B)
+F2p_2M2_A = 1./beta_2g2 * (1-(1+gamma_m2)*sigma_MA)
+F2p_2M2_B = 1./beta_2g2 * (1-(1+gamma_m2)*sigma_MB)
 
 class nff_ba2(nff_with_SN):
     ''' 
@@ -138,9 +184,6 @@ class nff_ba2(nff_with_SN):
     def cN(self, k):
         ''' Form factor cN. Assumes k is in GeV.
         '''
-
-
-
         return self.cN_q(k) + self.cN_g(k)
 
 
@@ -163,19 +206,22 @@ class nff_ba2(nff_with_SN):
         return DN1(k,A0g,J0g,cAg,cJg,c2g)
 
     def cN_q(self, k):
-
-        theta_q = 0.08
-
-        c_0q = (theta_q -A0q)/4.
+        # forward limit of theta_q(t)/M
+        theta_q_M = sigma_MA
+        # theta_q = sigma_MB
+    
+        c_0q = (theta_q_M -A0q)/4.
         # c_0g = -c_0q
 
         return cbar(k,c_0q)
 
     def cN_g(self, k):
     
-        theta_q = 0.08
+        # forward limit of theta_q(t)/M
+        theta_q_M = sigma_MA
+        # theta_q = sigma_MB
     
-        c_0q = (theta_q -A0q)/4.
+        c_0q = (theta_q_M -A0q)/4.
         c_0g = -c_0q
     
         return cbar(k,c_0g)
@@ -220,9 +266,12 @@ class nff_ba2_quarkD2(nff_ba2):
         
     def cN_q(self, k):
 
-        theta_q = 0.08
-
-        c_0q = (theta_q -A0q)/4.
+        # forward limit of theta_q(t)/M
+        theta_q_M = sigma_MA
+        # theta_q = sigma_MB
+    
+        print("thetaD2 = ",theta_q_M)
+        c_0q = (theta_q_M -A0q)/4.
         # c_0g = -c_0q
 
         return cbar(k,c_0q)
@@ -253,9 +302,11 @@ class nff_ba2_gluonD2(nff_ba2):
         
     def cN_g(self, k):
 
-        theta_q = 0.08
-
-        c_0q = (theta_q -A0q)/4.
+        # forward limit of theta_q(t)/M
+        theta_q_M = sigma_MA
+        # theta_q = sigma_MB
+    
+        c_0q = (theta_q_M -A0q)/4.
         c_0g = -c_0q
 
         return cbar(k,c_0g)
@@ -291,8 +342,11 @@ class nff_ba2_quarkD3(nff_ba2):
         
     def cN_q(self, k):
 
-        theta_q = 1.0
-        c_0q = (theta_q -A0q)/4.
+        # forward limit of theta_q(t)/M
+        theta_q_M = 1.
+
+        print("thetaD3 = ",theta_q_M)
+        c_0q = (theta_q_M -A0q)/4.
         # c_0g = -c_0q
 
 
@@ -324,8 +378,10 @@ class nff_ba2_gluonD3(nff_ba2):
         
     def cN_g(self, k):
 
-        theta_q = 1.0
-        c_0q = (theta_q -A0q)/4.
+        # forward limit of theta_q(t)/M
+        theta_q_M = 1.
+    
+        c_0q = (theta_q_M -A0q)/4.
         c_0g = -c_0q
 
         return cbar(k,c_0g)
@@ -334,4 +390,162 @@ class nff_ba2_gluonD3(nff_ba2):
         # Note that gluons cannot contribute to SN
         return k*0
 
+
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+class nff_ba2_quarkMSbar(nff_ba2):
+    ''' A quark-variation on nff_ba2 using MSbar scheme at a scale mu=2 GeV^2'''
+
+    def __init__(self):
+        super().__init__()
+        self.name = "ba2q_MSbar"
+        return
+
+    # Overrides to eliminate gluons ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    def AN_g(self, k):
+        return k*0
+
+    def JN_g(self, k):
+        return k*0
+
+    def DN_g(self, k):
+        return k*0
+
+    def cN_g(self, k):
+        return k*0
+
+        
+    def cN_q(self, k):
+
+        # forward limit of theta_q(t)/M
+        theta_q_M =x_MS*(F2p_2M2_A) +(1+y_MS)*sigma_MA
+        # theta_q_M =x_MS*(F2p_2M2_B) +(1+y_MS)*sigma_MB
+        print("thetaMS = ",theta_q_M)
+        print("y = ",y_MS)
+        print("x = ",x_MS)
+        print("F2 = ",F2p_2M2_A)
+        c_0q = (theta_q_M -A0q)/4.
+        # c_0g = -c_0q
+
+        return cbar(k,c_0q)
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+class nff_ba2_gluonMSbar(nff_ba2):
+    ''' A gluon-variation on nff_ba2 using MSbar scheme at a scale mu=2 GeV^2'''
+
+    def __init__(self):
+        super().__init__()
+        self.name = "ba2g_MSbar"
+        return
+
+    # Overrides to eliminate quarks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    def AN_q(self, k):
+        return k*0
+
+    def JN_q(self, k):
+        return k*0
+
+    def DN_q(self, k):
+        return k*0
+
+    def cN_q(self, k):
+        return k*0
+
+        
+    def cN_g(self, k):
+
+        # forward limit of theta_q(t)/M
+        theta_q_M =x_MS*(F2p_2M2_A) +(1+y_MS)*sigma_MA
+        # theta_q_M =x_MS*(F2p_2M2_B) +(1+y_MS)*sigma_MB
+    
+        c_0q = (theta_q_M -A0q)/4.
+        c_0g = -c_0q
+
+        return cbar(k,c_0g)
+
+    def SN(self, k):
+        # Note that gluons cannot contribute to SN
+        return k*0
+
+
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+class nff_ba2_quarkD1(nff_ba2):
+    ''' A quark-variation on nff_ba2 using D1 scheme at a scale mu=2 GeV^2'''
+
+    def __init__(self):
+        super().__init__()
+        self.name = "ba2q_D1"
+        return
+
+    # Overrides to eliminate gluons ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    def AN_g(self, k):
+        return k*0
+
+    def JN_g(self, k):
+        return k*0
+
+    def DN_g(self, k):
+        return k*0
+
+    def cN_g(self, k):
+        return k*0
+
+        
+    def cN_q(self, k):
+
+        # forward limit of theta_q(t)/M
+        theta_q_M =(1+gamma_m2)*sigma_MA
+        # theta_q_M =(1+gamma_m2)*sigma_MB
+
+        print("thetaD1 = ",theta_q_M)
+        c_0q = (theta_q_M -A0q)/4.
+        # c_0g = -c_0q
+
+        return cbar(k,c_0q)
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+class nff_ba2_gluonD1(nff_ba2):
+    ''' A gluon-variation on nff_ba2 using D1 scheme at a scale mu=2 GeV^2'''
+
+    def __init__(self):
+        super().__init__()
+        self.name = "ba2g_D1"
+        return
+
+    # Overrides to eliminate quarks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    def AN_q(self, k):
+        return k*0
+
+    def JN_q(self, k):
+        return k*0
+
+    def DN_q(self, k):
+        return k*0
+
+    def cN_q(self, k):
+        return k*0
+
+        
+    def cN_g(self, k):
+
+        # forward limit of theta_q(t)/M
+        theta_q_M =(1+gamma_m2)*sigma_MA
+        # theta_q_M =(1+gamma_m2)*sigma_MB
+
+
+        c_0q = (theta_q_M -A0q)/4.
+        c_0g = -c_0q
+
+        return cbar(k,c_0g)
+
+    def SN(self, k):
+        # Note that gluons cannot contribute to SN
+        return k*0
 

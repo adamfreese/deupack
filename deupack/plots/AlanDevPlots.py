@@ -13,7 +13,7 @@ import cmasher as cmr
 from deupack import emtff
 from ..emtff.nucleon.chooser import choose_nff
 from deupack.density import Density
-from deupack.densityLF import DensityLF
+from deupack.densityLF import DensityLF,DensityLF_1D
 from deupack.plots.density3d import multidensity3d
 
 mpl.rc('font',size=30,family='cmr10',weight='normal')
@@ -127,7 +127,7 @@ def principal_axes():
 
 def principal_axesLF():
     # Parameters for this visualization (fixed)
-    bmax = 0.7; nff='ba2q_D3'; nbq=21 ;nbh = 101
+    bmax = 0.7; nff='ba2g_MSbar'; nbq=21 ;nbh = 101
 
     
 
@@ -175,7 +175,7 @@ def principal_axesLF():
             )
     cbar.set_label(r'Pressure (GeV/fm$^2$)', size=36)
     fig.patch.set_alpha(0)
-    fig.savefig('principal_axesProtonQuarksD3.pdf', bbox_inches="tight")
+    fig.savefig('principal_axesProtonGluonsMSbar.pdf', bbox_inches="tight")
     return
 
 
@@ -216,7 +216,7 @@ def forces():
 
 def forcesLF():
     # Fixed parameters
-    nff = 'ba2q_D2'; bmax = 1.5; nb = 101
+    nff = 'ba2g_MSbar'; bmax = 1.5; nb = 101
     SpinZ = (0.,0.,1.)
     D = DensityLF(nff=nff, bmax=bmax, nb=nb,SpinV=SpinZ)
     SpinX = (1.,0.,0.)
@@ -247,8 +247,77 @@ def forcesLF():
             )
     cbar.set_label(r'Force density (GeV/fm$^3$)', size=36)
     fig.patch.set_alpha(0)
-    fig.savefig('forcesProtonQuarksD3.pdf', bbox_inches="tight")
+    fig.savefig('forcesProtonGluonsMSbar.pdf', bbox_inches="tight")
     return
+
+
+
+
+
+def forcesLF_1D():
+    # Fixed parameters
+    bmax = 2.; nb = 101
+    D2 = DensityLF_1D(nff='ba2q_D2', bmax=bmax, nb=nb)
+    D3 = DensityLF_1D(nff='ba2q_D3', bmax=bmax, nb=nb)
+    D1 = DensityLF_1D(nff='ba2q_D1', bmax=bmax, nb=nb)
+    MSb = DensityLF_1D(nff='ba2q_MSbar', bmax=bmax, nb=nb)
+    b = D2.b
+
+    nrows, ncols = 1, 1
+    fig, axes = plt.subplots(nrows, ncols, figsize=(ncols * 8.4, nrows * 7.11), layout='constrained')
+    ax0 = axes
+
+    fr1 = D1.radial_force()
+    ax0.plot(b, fr1.T, linewidth=2, color='tab:blue',label ='D1')
+    fr2 = D2.radial_force()
+    ax0.plot(b, fr2.T, linewidth=2, color='tab:orange',label ='D2')
+    fr3 = D3.radial_force()
+    ax0.plot(b, fr3.T, linewidth=2, color='tab:green',label ='D3')
+    frM = MSb.radial_force()
+    ax0.plot(b, frM.T, linewidth=2, color='tab:red',label =r'$\overline{\text{MS}}$')
+    ax0.set_xlabel(r'$r$ (fm)')
+    ax0.set_ylabel(r'Force density (GeV/fm$^3$)')
+    ax0.legend()
+
+    fig.patch.set_alpha(0)
+    fig.savefig('forcesProtonQuarks1D.pdf', bbox_inches="tight")
+    return
+
+
+
+
+def pressureLF_1D():
+    # Fixed parameters
+    bmax = 2.; nb = 101
+    D2 = DensityLF_1D(nff='ba2g_D2', bmax=bmax, nb=nb)
+    D3 = DensityLF_1D(nff='ba2g_D3', bmax=bmax, nb=nb)
+    D1 = DensityLF_1D(nff='ba2g_D1', bmax=bmax, nb=nb)
+    MSb = DensityLF_1D(nff='ba2g_MSbar', bmax=bmax, nb=nb)
+    b = D2.b
+
+    nrows, ncols = 1, 1
+    fig, axes = plt.subplots(nrows, ncols, figsize=(ncols * 8.4, nrows * 7.11), layout='constrained')
+    ax0 = axes
+
+    fr1 = D1.radial_pressure()
+    ax0.plot(b, fr1.T, linewidth=2, color='tab:blue',label ='D1')
+    fr2 = D2.radial_pressure()
+    ax0.plot(b, fr2.T, linewidth=2, color='tab:orange',label ='D2')
+    fr3 = D3.radial_pressure()
+    ax0.plot(b, fr3.T, linewidth=2, color='tab:green',label ='D3')
+    frM = MSb.radial_pressure()
+    ax0.plot(b, frM.T, linewidth=2, color='tab:red',label =r'$\overline{\text{MS}}$')
+    ax0.set_xlabel(r'$r$ (fm)')
+    ax0.set_ylabel(r'Pressure (GeV/fm$^2$)')
+    ax0.set_title("Gluons")
+    ax0.legend()
+    ax0.set_xlim((0.0,2.))
+
+    fig.patch.set_alpha(0)
+    fig.savefig('pressureProtonGluons1D.pdf', bbox_inches="tight")
+    return
+
+
 def Nucleon_Conserved_sym_EMTFFs():
     ''' Creates 3-panel figure for all the EMTFFs corresponding to symmetric EMT that are conserved
     A,D,J
@@ -268,6 +337,42 @@ def Nucleon_Conserved_sym_EMTFFs():
     
     fig.patch.set_alpha(0)
     fig.savefig('conservedNucleonSymFFs.pdf')
+    return
+
+
+def cbar():
+    ''' Creates 1-panel figure for cbar form factors using different schemes
+    '''
+   
+    nrows, ncols = 1, 1
+    fig, axes = plt.subplots(nrows, ncols, figsize=(ncols * 8.4, nrows * 7.11), layout='constrained')
+    ax = axes
+    dl2 = np.geomspace(1e-6, 5e1, 1000)
+
+
+    ffD1= _select_nff(name='c',dl2=dl2,param='ba2q_D1')
+    ax.plot(dl2,ffD1 , '-',  linewidth=2.6, color='tab:blue',   label='D1')
+    ffD2= _select_nff(name='c',dl2=dl2,param='ba2q_D2')
+    ax.plot(dl2,ffD2 , '-',  linewidth=2.6, color='tab:orange',   label='D2')
+    ffD3= _select_nff(name='c',dl2=dl2,param='ba2q_D3')
+    ax.plot(dl2,ffD3 , '-',  linewidth=2.6, color='tab:green',   label='D3')
+    ffMSb= _select_nff(name='c',dl2=dl2,param='ba2q_MSbar')
+    ax.plot(dl2,ffMSb , '--',  linewidth=2.6, color='tab:red',   label=r'$\overline{\text{MS}}$')
+    # Line at zero to help guide the eye
+    ax.plot(dl2, dl2*0, linewidth=1, color='tab:gray')
+    ax.set_xlabel(r'$\varDelta^2$ (GeV$^2$)')
+    bbox = dict(facecolor='#f8f8f8', alpha=0.76, edgecolor='gray', boxstyle='round,pad=0.5')
+    textxy = (0.8,0.85)
+    ax.annotate(
+            _namelabel['c'], xy=textxy, xycoords='axes fraction',
+            bbox=bbox
+            )
+    ax.set_xscale('log')
+    ax.set_xlim((1e-6,50))
+    ax.legend()
+    
+    fig.patch.set_alpha(0)
+    fig.savefig('cbar_schemes.pdf')
     return
 
 
@@ -301,10 +406,8 @@ def _select_nff(name, dl2, param='ba'):
     return F
 def _1curve_panel(ax, param, name):
     dl2 = np.geomspace(1e-6, 5e1, 1000)
-    ff= _select_nff(name=name,dl2=dl2,param="ba")
-    ax.plot(dl2,ff , '-',  linewidth=2.6, color='tab:blue',   label="ba")
-    ff1= _select_nff(name=name,dl2=dl2,param="ba2")
-    ax.plot(dl2,ff1 , '--',  linewidth=2.6, color='tab:red',   label="ba2")
+    ff= _select_nff(name=name,dl2=dl2,param=param)
+    ax.plot(dl2,ff , '-',  linewidth=2.6, color='tab:blue',   label=param)
     # Line at zero to help guide the eye
     ax.plot(dl2, dl2*0, linewidth=1, color='tab:gray')
     ax.set_xlabel(r'$\varDelta^2$ (GeV$^2$)')
