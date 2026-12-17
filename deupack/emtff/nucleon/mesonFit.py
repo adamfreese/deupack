@@ -71,6 +71,44 @@ Jq= Ju+Jd+Js
 Dq= Du+Dd+Ds
 
 
+def latticeData(name):
+
+    if(name=="Ag"):
+        tAg, Ag = extract_EMTff("Ag")
+        return tAg,Ag
+
+    elif(name=="Aq"):
+        tAu, Au = extract_EMTff("Au")
+        tAd, Ad = extract_EMTff("Ad")
+        tAs, As = extract_EMTff("As")
+        Aq = Au+Ad+As
+        return tAu,Aq
+    elif(name=="Jg"):
+        tJg, Jg = extract_EMTff("Jg")
+        return tJg,Jg
+
+    elif(name=="Jq"):
+        tJu, Ju = extract_EMTff("Ju")
+        tJd, Jd = extract_EMTff("Jd")
+        tJs, Js = extract_EMTff("Js")
+        Jq = Ju+Jd+Js
+        return tJu,Jq
+    elif(name=="Dg"):
+        tDg, Dg = extract_EMTff("Dg")
+        return tDg,Dg
+
+    elif(name=="Dq"):
+        tDu, Du = extract_EMTff("Du")
+        tDd, Dd = extract_EMTff("Dd")
+        tDs, Ds = extract_EMTff("Ds")
+        Dq = Du+Dd+Ds
+        return tDu,Dq
+    else:
+        print("not a form factor")
+
+    return 
+
+    
 
 
 

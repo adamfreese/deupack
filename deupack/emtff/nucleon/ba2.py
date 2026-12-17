@@ -549,3 +549,67 @@ class nff_ba2_gluonD1(nff_ba2):
         # Note that gluons cannot contribute to SN
         return k*0
 
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+class nff_ba2_quarkNocbar(nff_ba2):
+    ''' A quark-variation on nff_ba2 using MSbar scheme at a scale mu=2 GeV for the conserved FFs and cbar=0 (not physical)'''
+
+    def __init__(self):
+        super().__init__()
+        self.name = "ba2q_no_c"
+        return
+
+    # Overrides to eliminate gluons ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    def AN_g(self, k):
+        return k*0
+
+    def JN_g(self, k):
+        return k*0
+
+    def DN_g(self, k):
+        return k*0
+
+    def cN_g(self, k):
+        return k*0
+
+        
+    def cN_q(self, k):
+
+
+        return k*0
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+class nff_ba2_gluonNocbar(nff_ba2):
+    ''' A gluon-variation on nff_ba2 using MSbar scheme at a scale mu=2 GeV for the conserved FFs and cbar=0 (not physical)'''
+
+    def __init__(self):
+        super().__init__()
+        self.name = "ba2g_no_c"
+        return
+
+    # Overrides to eliminate quarks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    def AN_q(self, k):
+        return k*0
+
+    def JN_q(self, k):
+        return k*0
+
+    def DN_q(self, k):
+        return k*0
+
+    def cN_q(self, k):
+        return k*0
+
+        
+    def cN_g(self, k):
+
+
+        return k*0
+
+    def SN(self, k):
+        # Note that gluons cannot contribute to SN
+        return k*0
+

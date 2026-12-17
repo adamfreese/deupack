@@ -10,7 +10,7 @@ from .hz import nff_hz, nff_hz_quark, nff_hz_gluon
 from .mab import nff_mab
 from .mit import nff_mit, nff_mit_quark, nff_mit_gluon
 from .point import nff_point
-from .ba2 import nff_ba2,nff_ba2_gluonD1, nff_ba2_quarkD1,nff_ba2_gluonD2, nff_ba2_quarkD2,nff_ba2_gluonD3, nff_ba2_quarkD3,nff_ba2_gluonMSbar, nff_ba2_quarkMSbar
+from .ba2 import nff_ba2,nff_ba2_gluonD1, nff_ba2_quarkD1,nff_ba2_gluonD2, nff_ba2_quarkD2,nff_ba2_gluonD3, nff_ba2_quarkD3,nff_ba2_gluonMSbar,nff_ba2_quarkMSbar, nff_ba2_gluonNocbar,nff_ba2_quarkNocbar
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -56,6 +56,10 @@ def choose_nff(nff):
             _nff = nff_ba2_quarkMSbar()
         elif(nff=='ba2g_MSbar'):
             _nff = nff_ba2_gluonMSbar()
+        elif(nff=='ba2q_no_c'):
+            _nff = nff_ba2_quarkNocbar()
+        elif(nff=='ba2g_no_c'):
+            _nff = nff_ba2_gluonNocbar()
         else:
             raise ValueError("nff={} not recognized.".format(nff))
         return _nff

@@ -14,8 +14,12 @@ from deupack import emtff
 from ..emtff.nucleon.chooser import choose_nff
 from deupack.density import Density
 from deupack.densityLF import DensityLF,DensityLF_1D
+from deupack.densityBF import DensityBF,DensityBF_1D
 from deupack.plots.density3d import multidensity3d
+from scipy.integrate import trapezoid
+from ..emtff.nucleon.mesonFit import latticeData
 
+import gvar as gv
 mpl.rc('font',size=30,family='cmr10',weight='normal')
 mpl.rc('text',usetex=True)
 mpl.rc('text.latex', preamble=r"\usepackage{bm,amsmath,amssymb,amsfonts,mathrsfs}")
@@ -288,11 +292,12 @@ def forcesLF_1D():
 
 def pressureLF_1D():
     # Fixed parameters
-    bmax = 2.; nb = 101
-    D2 = DensityLF_1D(nff='ba2g_D2', bmax=bmax, nb=nb)
-    D3 = DensityLF_1D(nff='ba2g_D3', bmax=bmax, nb=nb)
-    D1 = DensityLF_1D(nff='ba2g_D1', bmax=bmax, nb=nb)
-    MSb = DensityLF_1D(nff='ba2g_MSbar', bmax=bmax, nb=nb)
+    bmax = 2.5; nb = 101
+    D2 = DensityLF_1D(nff='ba2q_D2', bmax=bmax, nb=nb)
+    D3 = DensityLF_1D(nff='ba2q_D3', bmax=bmax, nb=nb)
+    D1 = DensityLF_1D(nff='ba2q_D1', bmax=bmax, nb=nb)
+    MSb = DensityLF_1D(nff='ba2q_MSbar', bmax=bmax, nb=nb)
+    noCb = DensityLF_1D(nff='ba2q_no_c', bmax=bmax, nb=nb)
     b = D2.b
 
     nrows, ncols = 1, 1
@@ -300,22 +305,104 @@ def pressureLF_1D():
     ax0 = axes
 
     fr1 = D1.radial_pressure()
-    ax0.plot(b, fr1.T, linewidth=2, color='tab:blue',label ='D1')
+    ax0.plot(b, b*fr1.T, linewidth=2, color='tab:blue',label ='D1')
     fr2 = D2.radial_pressure()
-    ax0.plot(b, fr2.T, linewidth=2, color='tab:orange',label ='D2')
+    ax0.plot(b, b*fr2.T, linewidth=2, color='tab:orange',label ='D2')
     fr3 = D3.radial_pressure()
-    ax0.plot(b, fr3.T, linewidth=2, color='tab:green',label ='D3')
+    ax0.plot(b, b*fr3.T, linewidth=2, color='tab:green',label ='D3')
     frM = MSb.radial_pressure()
-    ax0.plot(b, frM.T, linewidth=2, color='tab:red',label =r'$\overline{\text{MS}}$')
-    ax0.set_xlabel(r'$r$ (fm)')
-    ax0.set_ylabel(r'Pressure (GeV/fm$^2$)')
-    ax0.set_title("Gluons")
+    ax0.plot(b, b*frM.T, linewidth=2, color='tab:red',label =r'$\overline{\text{MS}}$')
+    frNo = noCb.radial_pressure()
+    ax0.plot(b, b*frNo.T, linewidth=2, color='tab:purple',label =r'no $\overline{c}$')
+    ax0.set_xlabel(r'$b$ (fm)')
+    ax0.set_ylabel(r'$b p(b)$(GeV/fm)')
+    ax0.set_title("Quarks")
     ax0.legend()
-    ax0.set_xlim((0.0,2.))
+    ax0.set_xlim((0.0,2.5))
 
     fig.patch.set_alpha(0)
-    fig.savefig('pressureProtonGluons1D.pdf', bbox_inches="tight")
+    fig.savefig('pressureProtonQuarks1D_nocbar.pdf', bbox_inches="tight")
     return
+
+
+
+
+
+def pressureBF_1D():
+    # Fixed parameters
+    bmax = 2.5; nb = 101
+    D2 = DensityBF_1D(nff='ba2g_D2', bmax=bmax, nb=nb)
+    D3 = DensityBF_1D(nff='ba2g_D3', bmax=bmax, nb=nb)
+    D1 = DensityBF_1D(nff='ba2g_D1', bmax=bmax, nb=nb)
+    MSb = DensityBF_1D(nff='ba2g_MSbar', bmax=bmax, nb=nb)
+    noCb = DensityBF_1D(nff='ba2g_no_c', bmax=bmax, nb=nb)
+    D2q = DensityBF_1D(nff='ba2q_D2', bmax=bmax, nb=nb)
+    D3q = DensityBF_1D(nff='ba2q_D3', bmax=bmax, nb=nb)
+    D1q = DensityBF_1D(nff='ba2q_D1', bmax=bmax, nb=nb)
+    MSbq = DensityBF_1D(nff='ba2q_MSbar', bmax=bmax, nb=nb)
+    noCbq = DensityBF_1D(nff='ba2q_no_c', bmax=bmax, nb=nb)
+    b = D2.b
+
+    nrows, ncols = 1, 1
+    fig, axes = plt.subplots(nrows, ncols, figsize=(ncols * 8.4, nrows * 7.11), layout='constrained')
+    ax0 = axes
+
+    fr1 = D1.radial_pressure()
+    ax0.plot(b, b**2*fr1.T, linewidth=2, color='tab:blue',label ='D1')
+    fr2 = D2.radial_pressure()
+    ax0.plot(b, b**2*fr2.T, linewidth=2, color='tab:orange',label ='D2')
+    fr3 = D3.radial_pressure()
+    ax0.plot(b, b**2*fr3.T, linewidth=2, color='tab:green',label ='D3')
+    frM = MSb.radial_pressure()
+    ax0.plot(b, b**2*frM.T, linewidth=2, color='tab:red',label =r'$\overline{\text{MS}}$')
+    frNo = noCb.radial_pressure()
+    ax0.plot(b, b**2*frNo.T, linewidth=2, color='tab:purple',label =r'no $\overline{c}$')
+
+
+
+    nrows, ncols = 1, 1
+    fig2, axes2 = plt.subplots(nrows, ncols, figsize=(ncols * 8.4, nrows * 7.11), layout='constrained')
+    ax2 = axes2
+
+
+    fr1q = D1q.radial_pressure()
+    ax2.plot(b, b**2*fr1q.T, linewidth=2, color='tab:blue',label ='D1')
+    fr2q = D2q.radial_pressure()
+    ax2.plot(b, b**2*fr2q.T, linewidth=2, color='tab:orange',label ='D2')
+    fr3q = D3q.radial_pressure()
+    ax2.plot(b, b**2*fr3q.T, linewidth=2, color='tab:green',label ='D3')
+    frMq = MSbq.radial_pressure()
+    ax2.plot(b, b**2*frMq.T, linewidth=2, color='tab:red',label =r'$\overline{\text{MS}}$')
+    frNoq = noCbq.radial_pressure()
+    ax2.plot(b, b**2*frNoq.T, linewidth=2, color='tab:purple',label =r'no $\overline{c}$')
+
+
+    ax0.set_xlabel(r'$r$ (fm)')
+    ax0.set_ylabel(r'$r^2 p(r)$ (GeV/fm)')
+    ax0.set_title("Gluons")
+    ax0.legend()
+    ax0.set_xlim((0.0,2.5))
+
+
+    ax0.set_xlabel(r'$r$ (fm)')
+    ax0.set_ylabel(r'$r^2 p(r)$ (GeV/fm)')
+    ax0.set_title("Total")
+    ax0.legend()
+    ax0.set_xlim((0.0,2.5))
+
+    ax2.set_xlabel(r'$r$ (fm)')
+    ax2.set_ylabel(r'$r^2 p(r)$ (GeV/fm)')
+    ax2.set_title("Quarks")
+    ax2.legend()
+    ax2.set_xlim((0.0,2.5))
+
+    fig.patch.set_alpha(0)
+    fig.savefig('p_rProtonGluons1D_nocbarBF.pdf', bbox_inches="tight")
+    fig2.patch.set_alpha(0)
+    fig2.savefig('p_rProtonQuarks1D_nocbarBF.pdf', bbox_inches="tight")
+    return
+
+
 
 
 def Nucleon_Conserved_sym_EMTFFs():
@@ -328,15 +415,32 @@ def Nucleon_Conserved_sym_EMTFFs():
     ax_D = plt.subplot(nrows,ncols,2)
     ax_J = plt.subplot(nrows,ncols,3)
 
-    FF_param= "ba2"
+    FF_param= "ba2q_D2"
     
-    _1curve_panel(ax_A,FF_param , 'A')
-    _1curve_panel(ax_D, FF_param,'D')
-    _1curve_panel(ax_J,FF_param , 'J')
+    _1curve_panelErrors(ax_A,FF_param , 'A', "Aq")
+    _1curve_panelErrors(ax_D, FF_param,'D',"Dq")
+    _1curve_panelErrors(ax_J,FF_param , 'J',"Jq")
 
     
     fig.patch.set_alpha(0)
-    fig.savefig('conservedNucleonSymFFs.pdf')
+    fig.savefig('conservedNucleonSymFFs_Quarks.pdf')
+
+
+    nrows,ncols=1,3
+    fig = plt.figure(figsize=(ncols*8,nrows*6), layout='constrained')
+    ax_A  = plt.subplot(nrows,ncols,1)
+    ax_D = plt.subplot(nrows,ncols,2)
+    ax_J = plt.subplot(nrows,ncols,3)
+
+    FF_param= "ba2g_D2"
+    
+    _1curve_panelErrors(ax_A,FF_param , 'A',"Ag")
+    _1curve_panelErrors(ax_D, FF_param,'D',"Dg")
+    _1curve_panelErrors(ax_J,FF_param , 'J',"Jg")
+
+    
+    fig.patch.set_alpha(0)
+    fig.savefig('conservedNucleonSymFFs_Gluons.pdf')
     return
 
 
@@ -373,6 +477,75 @@ def cbar():
     
     fig.patch.set_alpha(0)
     fig.savefig('cbar_schemes.pdf')
+    return
+
+
+def mechanical_radius():
+    ''' 
+    Prints mechanical radius from different schemes
+    '''
+   
+    dl2 = np.geomspace(1e-9, 1500, 100000)
+
+
+    
+    
+    
+    cgD1= _select_nff(name='c',dl2=0,param='ba2g_D1')
+    
+    cgD2= _select_nff(name='c',dl2=0,param='ba2g_D2')
+
+    cgD3 = _select_nff(name='c',dl2=0,param='ba2g_D3')
+
+    cgMS = _select_nff(name='c',dl2=0,param='ba2g_MSbar')
+    
+    msigma = 0.579 #from my fit!
+
+    mf0p= 1.250  #from PDG
+
+
+    dercD1 = -cgD1*(1.-1./(msigma**2)-1./(mf0p**2))
+
+
+
+    dercD2 = -cgD2*(1.-1./(msigma**2)-1./(mf0p**2))
+
+
+    dercD3 = -cgD3*(1.-1./(msigma**2)-1./(mf0p**2))
+
+
+
+    dercMS = -cgMS*(1.-1./(msigma**2)-1./(mf0p**2))
+
+
+
+    mp    = 0.93827208943 # proton mass (GeV)
+    D_array =_select_nff(name='D',dl2=dl2,param='ba2g_D1')
+    D_integral = trapezoid(D_array, x=dl2)
+
+    D0 = _select_nff(name='D',dl2=0.000001,param='ba2g_D2')
+
+    print("D integral = ",D_integral)
+    print("D0 = ",D0)
+
+    rD1 = np.sqrt((6*D0+24*mp**2*dercD1)/(D_integral+ 4*mp**2*cgD1))
+    
+    rD2 = np.sqrt((6*D0+24*mp**2*dercD2)/(D_integral+ 4*mp**2*cgD2))
+    
+    rD3 = np.sqrt((6*D0+24*mp**2*dercD3)/(D_integral+ 4*mp**2*cgD3))
+
+
+    rMS = np.sqrt((6*D0+24*mp**2*dercMS)/(D_integral+ 4*mp**2*cgMS))
+
+    rNo =  np.sqrt((6*D0)/(D_integral))
+
+    print("Mecahnical Radius D1 = ", rD1)
+    print("Mecahnical Radius D2 = ", rD2)
+    print("Mecahnical Radius D3 = ", rD3)
+    print("Mecahnical Radius MS = ", rMS)
+    print("Mecahnical Radius No cbar = ", rNo)
+
+
     return
 
 
@@ -419,6 +592,34 @@ def _1curve_panel(ax, param, name):
             )
     ax.set_xscale('log')
     ax.set_xlim((1e-6,50))
+    return
+
+
+
+def _1curve_panelErrors(ax, param, name,sName):
+    dl2 = np.geomspace(1e-3, 5e1, 1000)
+
+    ff= _select_nff(name=name,dl2=dl2,param=param)
+    t,FF = latticeData(sName)
+    ax.errorbar(
+        t,
+        gv.mean(FF),
+        yerr=gv.sdev(FF),
+        fmt='o',
+        capsize=3,color='tab:orange'
+    )
+    ax.plot(dl2,ff , '-',  linewidth=2.6, color='tab:blue',   label=param)
+    # Line at zero to help guide the eye
+    ax.plot(dl2, dl2*0, linewidth=1, color='tab:gray')
+    ax.set_xlabel(r'$-t$ (GeV$^2$)')
+    bbox = dict(facecolor='#f8f8f8', alpha=0.76, edgecolor='gray', boxstyle='round,pad=0.5')
+    textxy = (0.05,0.09)
+    ax.annotate(
+            _namelabel[name], xy=textxy, xycoords='axes fraction',
+            bbox=bbox
+            )
+    ax.set_xscale('log')
+    ax.set_xlim((1e-3,50))
     return
 
 

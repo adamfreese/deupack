@@ -96,8 +96,8 @@ class DensityLF:
         fU = U*self._force_bessel_U()
         fV0 =self._force_bessel_V0()
         fV2= self._force_bessel_V2()
-        spin_thetaDepend = sX*np.sin(self.phi)-sY*np.cos(self.phi) 
-        f = fU + spin_thetaDepend*(fV0+0.5*fV2)
+        spin_phiDepend = sX*np.sin(self.phi)-sY*np.cos(self.phi) 
+        f = fU + spin_phiDepend*(fV0+0.5*fV2)
 
         return f 
         
@@ -109,8 +109,8 @@ class DensityLF:
         sY =np.trace(np.matmul(self.rho,self.sigma_y)).real #tracing density matrices with pauli matrices (no sigma_z depedence in force density)
         fV0 =self._force_bessel_V0()
         fV2= self._force_bessel_V2()
-        spin_thetaDepend = sY*np.sin(self.phi)+sX*np.cos(self.phi)
-        f = spin_thetaDepend*(fV0-0.5*fV2)
+        spin_phiDepend = sY*np.sin(self.phi)+sX*np.cos(self.phi)
+        f = spin_phiDepend*(fV0-0.5*fV2)
 
         return f 
          
@@ -195,10 +195,10 @@ class DensityLF:
         pV =self._pressure_bessel_V()
         sV= self._shear_bessel_V()
         sV3= self._shear_bessel_V3()
-        spin_thetaDepend = sX*np.sin(self.phi)-sY*np.cos(self.phi) 
+        spin_phiDepend = sX*np.sin(self.phi)-sY*np.cos(self.phi) 
         pU =U*(self._pressure_bessel_U() + 1/2*self._shear_bessel_U())
 
-        pVec = 0.25*(4*pV+8*sV+sV3)*spin_thetaDepend
+        pVec = 0.25*(4*pV+8*sV+sV3)*spin_phiDepend
 
 
         p=pU+pVec
@@ -212,10 +212,10 @@ class DensityLF:
         
         pV =self._pressure_bessel_V()
         sV3= self._shear_bessel_V3()
-        spin_thetaDepend = sX*np.sin(self.phi)-sY*np.cos(self.phi) 
+        spin_phiDepend = sX*np.sin(self.phi)-sY*np.cos(self.phi) 
         pU =U*(self._pressure_bessel_U() - 1/2*self._shear_bessel_U())
 
-        pVec = 0.25*(4*pV-sV3)*spin_thetaDepend
+        pVec = 0.25*(4*pV-sV3)*spin_phiDepend
 
 
         p=pU+pVec
@@ -228,9 +228,9 @@ class DensityLF:
         
         sV= self._shear_bessel_V()
         sV3= self._shear_bessel_V3()
-        spin_thetaDepend = sX*np.cos(self.phi)+sY*np.sin(self.phi) 
+        spin_phiDepend = sX*np.cos(self.phi)+sY*np.sin(self.phi) 
 
-        pVec = 0.25*(4*sV-sV3)*spin_thetaDepend
+        pVec = 0.25*(4*sV-sV3)*spin_phiDepend
 
 
         p=pVec
