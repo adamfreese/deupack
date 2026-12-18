@@ -98,21 +98,19 @@ class DensityBF:
 
         return pU*U
 
-    def radial_force(self, pol='U'):
+    def radial_force(self):
         ''' Radial force density, in GeV/fm**4. '''
-        if(pol=='U'):
-            return self._force_bessel_0()
-        elif(pol=='T'):
-            b_dep = self._force_bessel_2() + 3/5*self._force_bessel_3()
-            theta_dep = (3*np.cos(self.theta)**2 - 1)
-            return b_dep*theta_dep
-        elif(pol==0):
-            return self.radial_force(pol='U') - 1/3*self.radial_force(pol='T')
-        elif(pol==1 or pol==-1):
-            return self.radial_force(pol='U') + 1/6*self.radial_force(pol='T')
-        else:
-            self._pol_error(pol)
+        
+        U =np.trace(self.rho).real
+        sX =np.trace(np.matmul(self.rho,self.sigma_x)).real
+        sY =np.trace(np.matmul(self.rho,self.sigma_y)).real #tracing density matrices with pauli matrices (no sigma_z depedence in force density)
+        
+        fU = self._force_bessel_0()
 
+
+        return fU*U
+        
+        
     # Principal axes of the symmetric stress tensor ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     def e_plus(self, pol='U'):

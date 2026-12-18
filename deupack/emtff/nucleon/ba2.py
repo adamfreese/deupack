@@ -138,10 +138,10 @@ beta_2g2 = -beta_0/2.*(alpha_s2/(4.*np.pi))-beta_1/2.*(alpha_s2/(4.*np.pi))**2
 
 
 #scenario A ChPT
-sigma_ChPT = 59.+16.
+sigma_ChPT = 59.+16. #MeV
 
 #scerio B Lattice (no Charm!)
-sigma_LQCD = 41.6+ 39.8  
+sigma_LQCD = 41.6+ 39.8  #MeV
 
 # sigma/M
 sigma_MA = sigma_ChPT/938.27208943
@@ -155,6 +155,9 @@ y_MS = 4.*C_F/3.* (alpha_s2/(4.*np.pi))+ (C_F*(61.*C_A/27.-68.*n_f/27.)-4.*(C_F*
 #(F^2)_R between same momentum state divided by 2M^2 (scenario A and B)
 F2p_2M2_A = 1./beta_2g2 * (1-(1+gamma_m2)*sigma_MA)
 F2p_2M2_B = 1./beta_2g2 * (1-(1+gamma_m2)*sigma_MB)
+
+
+
 
 class nff_ba2(nff_with_SN):
     ''' 
@@ -269,8 +272,8 @@ class nff_ba2_quarkD2(nff_ba2):
         # forward limit of theta_q(t)/M
         theta_q_M = sigma_MA
         # theta_q = sigma_MB
-    
-        print("thetaD2 = ",theta_q_M)
+
+        # print("thetaD2 = ",theta_q_M)
         c_0q = (theta_q_M -A0q)/4.
         # c_0g = -c_0q
 
@@ -345,7 +348,7 @@ class nff_ba2_quarkD3(nff_ba2):
         # forward limit of theta_q(t)/M
         theta_q_M = 1.
 
-        print("thetaD3 = ",theta_q_M)
+        # print("thetaD3 = ",theta_q_M)
         c_0q = (theta_q_M -A0q)/4.
         # c_0g = -c_0q
 
@@ -422,10 +425,12 @@ class nff_ba2_quarkMSbar(nff_ba2):
         # forward limit of theta_q(t)/M
         theta_q_M =x_MS*(F2p_2M2_A) +(1+y_MS)*sigma_MA
         # theta_q_M =x_MS*(F2p_2M2_B) +(1+y_MS)*sigma_MB
-        print("thetaMS = ",theta_q_M)
-        print("y = ",y_MS)
-        print("x = ",x_MS)
-        print("F2 = ",F2p_2M2_A)
+        # print("thetaMS = ",theta_q_M)
+        # print("y = ",y_MS)
+        # print("x = ",x_MS) #positive x meaning that quark contribution to trace anomaly is negative!
+        # print("F2 = ",F2p_2M2_A)
+        # print("b= ", (1+gamma_m2)*sigma_MA) #matches MPR paper
+        # print("mass = ",F2p_2M2_B*(0.93827208943)*beta_2g2 + (1+gamma_m2 )* sigma_LQCD/1000.) 
         c_0q = (theta_q_M -A0q)/4.
         # c_0g = -c_0q
 

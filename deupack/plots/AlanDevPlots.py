@@ -19,6 +19,7 @@ from deupack.plots.density3d import multidensity3d
 from scipy.integrate import trapezoid
 from ..emtff.nucleon.mesonFit import latticeData
 
+from ..constants import hbar
 import gvar as gv
 mpl.rc('font',size=30,family='cmr10',weight='normal')
 mpl.rc('text',usetex=True)
@@ -384,11 +385,6 @@ def pressureBF_1D():
     ax0.set_xlim((0.0,2.5))
 
 
-    ax0.set_xlabel(r'$r$ (fm)')
-    ax0.set_ylabel(r'$r^2 p(r)$ (GeV/fm)')
-    ax0.set_title("Total")
-    ax0.legend()
-    ax0.set_xlim((0.0,2.5))
 
     ax2.set_xlabel(r'$r$ (fm)')
     ax2.set_ylabel(r'$r^2 p(r)$ (GeV/fm)')
@@ -400,6 +396,51 @@ def pressureBF_1D():
     fig.savefig('p_rProtonGluons1D_nocbarBF.pdf', bbox_inches="tight")
     fig2.patch.set_alpha(0)
     fig2.savefig('p_rProtonQuarks1D_nocbarBF.pdf', bbox_inches="tight")
+    return
+
+
+
+
+def forceBF_1D():
+    # Fixed parameters
+    bmax = 2.5; nb = 101
+    
+    D2q = DensityBF_1D(nff='ba2q_D2', bmax=bmax, nb=nb)
+    D3q = DensityBF_1D(nff='ba2q_D3', bmax=bmax, nb=nb)
+    D1q = DensityBF_1D(nff='ba2q_D1', bmax=bmax, nb=nb)
+    MSbq = DensityBF_1D(nff='ba2q_MSbar', bmax=bmax, nb=nb)
+    noCbq = DensityBF_1D(nff='ba2q_no_c', bmax=bmax, nb=nb)
+    b = D2q.b
+
+
+
+
+    nrows, ncols = 1, 1
+    fig2, axes2 = plt.subplots(nrows, ncols, figsize=(ncols * 8.4, nrows * 7.11), layout='constrained')
+    ax2 = axes2
+
+
+    fr1q = D1q.radial_force()
+    ax2.plot(b, b**2*fr1q.T, linewidth=2, color='tab:blue',label ='D1')
+    fr2q = D2q.radial_force()
+    ax2.plot(b, b**2*fr2q.T, linewidth=2, color='tab:orange',label ='D2')
+    fr3q = D3q.radial_force()
+    ax2.plot(b, b**2*fr3q.T, linewidth=2, color='tab:green',label ='D3')
+    frMq = MSbq.radial_force()
+    ax2.plot(b, b**2*frMq.T, linewidth=2, color='tab:red',label =r'$\overline{\text{MS}}$')
+    frNoq = noCbq.radial_force()
+    ax2.plot(b, b**2*frNoq.T, linewidth=2, color='tab:purple',label =r'no $\overline{c}$')
+
+
+
+    ax2.set_xlabel(r'$r$ (fm)')
+    ax2.set_ylabel(r'$r^2 f(r)$ (GeV/$\text{fm}^2$)')
+    ax2.set_title("Quarks")
+    ax2.legend()
+    ax2.set_xlim((0.0,2.5))
+
+    fig2.patch.set_alpha(0)
+    fig2.savefig('f_UProtonQuarks1D_BF.pdf', bbox_inches="tight")
     return
 
 
@@ -485,19 +526,19 @@ def mechanical_radius():
     Prints mechanical radius from different schemes
     '''
    
-    dl2 = np.geomspace(1e-9, 1500, 100000)
+    dl2 = np.geomspace(1e-11, 10000, 1000000)
 
 
     
     
     
-    cgD1= _select_nff(name='c',dl2=0,param='ba2g_D1')
+    cgD1= _select_nff(name='c',dl2=0,param='ba2q_D1')
     
-    cgD2= _select_nff(name='c',dl2=0,param='ba2g_D2')
+    cgD2= _select_nff(name='c',dl2=0,param='ba2q_D2')
 
-    cgD3 = _select_nff(name='c',dl2=0,param='ba2g_D3')
+    cgD3 = _select_nff(name='c',dl2=0,param='ba2q_D3')
 
-    cgMS = _select_nff(name='c',dl2=0,param='ba2g_MSbar')
+    cgMS = _select_nff(name='c',dl2=0,param='ba2q_MSbar')
     
     msigma = 0.579 #from my fit!
 
@@ -520,24 +561,25 @@ def mechanical_radius():
 
 
     mp    = 0.93827208943 # proton mass (GeV)
-    D_array =_select_nff(name='D',dl2=dl2,param='ba2g_D1')
+    D_array =_select_nff(name='D',dl2=dl2,param='ba2q_D1')
     D_integral = trapezoid(D_array, x=dl2)
 
-    D0 = _select_nff(name='D',dl2=0.000001,param='ba2g_D2')
+
+    D0 = _select_nff(name='D',dl2=1e-11,param='ba2q_D1')
 
     print("D integral = ",D_integral)
     print("D0 = ",D0)
 
-    rD1 = np.sqrt((6*D0+24*mp**2*dercD1)/(D_integral+ 4*mp**2*cgD1))
+    rD1 = np.sqrt((6*D0+24*mp**2*dercD1)/(D_integral+ 4*mp**2*cgD1)*hbar**2)
     
-    rD2 = np.sqrt((6*D0+24*mp**2*dercD2)/(D_integral+ 4*mp**2*cgD2))
+    rD2 = np.sqrt((6*D0+24*mp**2*dercD2)/(D_integral+ 4*mp**2*cgD2)*hbar**2)
     
-    rD3 = np.sqrt((6*D0+24*mp**2*dercD3)/(D_integral+ 4*mp**2*cgD3))
+    rD3 = np.sqrt((6*D0+24*mp**2*dercD3)/(D_integral+ 4*mp**2*cgD3)*hbar**2)
 
 
-    rMS = np.sqrt((6*D0+24*mp**2*dercMS)/(D_integral+ 4*mp**2*cgMS))
+    rMS = np.sqrt((6*D0+24*mp**2*dercMS)/(D_integral+ 4*mp**2*cgMS)*hbar**2)
 
-    rNo =  np.sqrt((6*D0)/(D_integral))
+    rNo =  np.sqrt((6*D0)/(D_integral)*hbar**2)
 
     print("Mecahnical Radius D1 = ", rD1)
     print("Mecahnical Radius D2 = ", rD2)
